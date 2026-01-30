@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyTube Player</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a0a1a 0%, #2d1b2d 50%, #1a0a1a 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .hero {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(255, 20, 147, 0.6), rgba(199, 21, 133, 0.6)), url('https://images.unsplash.com/photo-1614613535308-eb5fbd8e2c58?w=1200&h=400&fit=crop') center / cover no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #fff;
+            box-shadow: 0 8px 32px rgba(255, 20, 147, 0.3);
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            text-shadow: 0 0 20px rgba(255, 20, 147, 0.8), 2px 2px 10px rgba(0, 0, 0, 0.7);
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 20px auto;
+            gap: 20px;
+            padding: 0 20px;
+        }
+        .video-area {
+            flex: 3;
+            background: linear-gradient(135deg, #2a1a2a 0%, #3d2d3d 100%);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(255, 20, 147, 0.15);
+            border: 1px solid rgba(255, 20, 147, 0.2);
+        }
+        
+        .video-area video {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(255, 20, 147, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .video-area video:hover {
+            transform: scale(1.02);
+        }
+        
+        .video-info {
+            margin-top: 15px;
+            background: rgba(255, 20, 147, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ff1493;
+        }
+        
+        .video-info p {
+            margin: 8px 0;
+            color: #ffb6d9;
+            font-weight: 600;
+        }
+        .sidebar {
+            flex: 1;
+            background: linear-gradient(135deg, #3d2d3d 0%, #4d3d4d 100%);
+            padding: 20px;
+            border-radius: 12px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 8px 32px rgba(255, 20, 147, 0.15);
+            border: 1px solid rgba(255, 20, 147, 0.2);
+        }
+        
+        .sidebar h3 {
+            margin-bottom: 15px;
+            color: #ff1493;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar li {
+            margin-bottom: 12px;
+            cursor: pointer;
+            padding: 12px 15px;
+            border-radius: 6px;
+            background: rgba(255, 20, 147, 0.1);
+            border: 1px solid rgba(255, 20, 147, 0.3);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .sidebar li:hover {
+            background: rgba(255, 20, 147, 0.25);
+            border-color: #ff1493;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(255, 20, 147, 0.2);
+        }
+        
+        .sidebar.closed {
+            transform: translateX(100%);
+        }
+        
+        .toggle-sidebar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+            color: #fff;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(255, 20, 147, 0.3);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        
+        .toggle-sidebar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 20, 147, 0.5);
+        }
+        
+        .toggle-sidebar:active {
+            transform: translateY(0);
+        }
+        .event-log {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #1a0a1a 0%, #2d1b2d 100%);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 20, 147, 0.2);
+            box-shadow: inset 0 2px 8px rgba(255, 20, 147, 0.1);
+        }
+        
+        .event-log p {
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border-left: 3px solid;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .event-play {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #7cfc00;
+            border-color: #7cfc00;
+        }
+        
+        .event-pause {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+        
+        .event-ended {
+            background-color: rgba(33, 150, 243, 0.2);
+            color: #64b5f6;
+            border-color: #64b5f6;
+        }
+        
+        .event-volume {
+            background-color: rgba(255, 152, 0, 0.2);
+            color: #ffb74d;
+            border-color: #ffb74d;
+        }
+        .parallax {
+            background-attachment: fixed;
+        }
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 20, 147, 0.05);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+        }
+    </style>
+</head>
+
+<body>
+    <section class="hero parallax">
+        <h1>MyTube Player</h1>
+    </section>
+    <div class="container">
+        <div class="video-area">
+            <iframe id="myVideo" width="100%" height="400" src="https://www.youtube.com/embed/gsyha_CeetM" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="border-radius: 8px; box-shadow: 0 4px 16px rgba(255, 20, 147, 0.2);"></iframe>
+
+            <div class="video-info">
+                <p id="status">Now Playing: RecMar - Manok Ni RecMar</p>
+                <p id="volume">YouTube Player</p>
+            </div>
+
+            <div class="event-log" id="eventLog">
+                <p>Click a video in the sidebar to play...</p>
+            </div>
+        </div>
+        <div class="sidebar" id="sidebar">
+            <h3>RecMar Videos</h3>
+            <ul>
+                <li onclick="changeVideo('f7sPy7ByXk0', 'RecMar Mix 1')">RecMar Mix 1</li>
+                <li onclick="changeVideo('wVF2FiLON8Y', 'RecMar Mix 2')">RecMar Mix 2</li>
+                <li onclick="changeVideo('21D7QP9cN9s', 'RecMar Mix 3')">RecMar Mix 3</li>
+                <li onclick="changeVideo('gsyha_CeetM', 'Manok Ni RecMar')">Manok Ni RecMar</li>
+            </ul>
+        </div>
+
+        <button class="toggle-sidebar" id="toggleSidebar">Toggle Sidebar</button>
+    </div>
+
+    <script>
+        const video = document.getElementById('myVideo');
+        const status = document.getElementById('status');
+        const volumeDisplay = document.getElementById('volume');
+        const eventLog = document.getElementById('eventLog');
+        const sidebar = document.getElementById('sidebar');
+        const toggleSidebarBtn = document.getElementById('toggleSidebar');
+        function changeVideo(videoId, videoTitle) {
+            video.src = `https://www.youtube.com/embed/${videoId}`;
+            status.textContent = `Now Playing: ${videoTitle}`;
+            logEvent(`CHANGED VIDEO: ${videoTitle}`, 'event-play');
+        }
+        function logEvent(message, className) {
+            const p = document.createElement('p');
+            p.textContent = message;
+            p.className = className;
+            eventLog.appendChild(p);
+            eventLog.scrollTop = eventLog.scrollHeight;
+        }
+        toggleSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('closed');
+            logEvent('Sidebar toggled', 'event-pause');
+        });
+        window.addEventListener('scroll', () => {
+            const scrolled = window.scrollY;
+            const hero = document.querySelector('.hero');
+            hero.style.backgroundPositionY = `${scrolled * 0.5}px`;
+        });
+        logEvent('RecMar Video Player loaded!', 'event-play');
+    </script>
+
+</body>
+
+</html>
